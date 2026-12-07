@@ -10,6 +10,7 @@
 
   <!-- FAVICON (IKON TAB BROWSER) -->
   <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/839/839184.png">
+  <link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/839/839184.png">
   <link rel="apple-touch-icon" href="https://fp.nuruldigital.my.id/preview.png">
 
   <!-- META TAG WHATSAPP / OPEN GRAPH PREVIEW -->
@@ -47,42 +48,112 @@
       display: block;
     }
 
-    /* TOMBOL FLOATING FULLSCREEN */
+    /* TOMBOL FLOATING FULLSCREEN — DESKTOP: SLIM VERTIKAL TANPA IKON */
     .fs-float-btn {
       position: fixed;
-      right: 16px;
-      bottom: 16px;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
       z-index: 9999;
       display: inline-flex;
+      flex-direction: column;
       align-items: center;
-      gap: 6px;
-      padding: 9px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 5px;
+      border: 1px solid rgba(13, 110, 253, 0.45);
       border-radius: 999px;
-      background: rgba(13, 110, 253, 0.9);
-      color: #ffffff;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
-      backdrop-filter: blur(6px);
-      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
-      opacity: 0.85;
+      background: rgba(13, 110, 253, 0.22);
+      color: #0a58ca;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0.8;
       user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+      outline: none;
     }
 
-    .fs-float-btn:hover {
+    .fs-float-btn.is-moved {
+      transform: none;
+    }
+
+    /* Hover hanya aktif di perangkat mouse (Desktop), tidak nyangkut di HP */
+    @media (hover: hover) and (pointer: fine) {
+      .fs-float-btn:hover {
+        opacity: 1;
+        background: rgba(13, 110, 253, 0.88);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+      }
+
+      .fs-float-btn.is-active:hover {
+        background: rgba(33, 37, 41, 0.85);
+        color: #ffffff;
+      }
+    }
+
+    .fs-float-btn.is-dragging {
+      cursor: grabbing;
+      transition: none;
       opacity: 1;
-      background: #0b5ed7;
-      transform: translateY(-1px);
-    }
-
-    .fs-float-btn:active {
-      transform: scale(0.96);
+      transform: scale(1.05);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
     }
 
     .fs-float-btn.is-active {
-      background: rgba(33, 37, 41, 0.8);
+      background: rgba(33, 37, 41, 0.42);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .fs-drag-grip {
+      opacity: 0.6;
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    /* Sembunyikan ikon di Desktop */
+    .fs-icon-svg {
+      display: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .fs-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    /* TAMPILAN MOBILE: BULAT KECIL DENGAN IKON FRAME */
+    @media (max-width: 768px) {
+      .fs-float-btn {
+        flex-direction: row;
+        right: 10px;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .fs-drag-grip,
+      .fs-label {
+        display: none;
+      }
+
+      .fs-icon-svg {
+        display: block;
+      }
     }
   </style>
 </head>
@@ -96,16 +167,96 @@
     allowfullscreen>
   </iframe>
 
-  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Layar Penuh (F11)" aria-label="Toggle Layar Penuh">
-    <span id="fsIcon">⛶</span>
-    <span id="fsLabel">Layar Penuh</span>
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Full Layar | Geser: Naik/Turun" aria-label="Toggle Full Layar">
+    <span class="fs-drag-grip">⋯</span>
+    <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    </svg>
+    <span id="fsLabel" class="fs-label">Full Layar</span>
   </button>
 
   <script>
     (function () {
       const btn = document.getElementById('fsToggleBtn');
-      const icon = document.getElementById('fsIcon');
+      const frame = document.getElementById('appFrame');
+      const iconSvg = document.getElementById('fsIconSvg');
       const label = document.getElementById('fsLabel');
+      const STORAGE_KEY = 'fp_fs_btn_top_v2';
+
+      const ICON_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M21 16v3a2 2 0 0 1-2 2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path>';
+      const ICON_EXIT  = '<path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>';
+
+      let isDragging = false;
+      let hasMoved = false;
+      let startY = 0;
+      let startTop = 0;
+
+      function clampTop(val) {
+        const minTop = 12;
+        const maxTop = Math.max(minTop, window.innerHeight - btn.offsetHeight - 12);
+        return Math.min(Math.max(val, minTop), maxTop);
+      }
+
+      try {
+        const savedTop = localStorage.getItem(STORAGE_KEY);
+        if (savedTop !== null && !isNaN(parseFloat(savedTop))) {
+          btn.classList.add('is-moved');
+          btn.style.top = clampTop(parseFloat(savedTop)) + 'px';
+        }
+      } catch (e) {}
+
+      btn.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        hasMoved = false;
+        startY = e.clientY;
+        startTop = btn.getBoundingClientRect().top;
+        btn.setPointerCapture(e.pointerId);
+      });
+
+      btn.addEventListener('pointermove', function (e) {
+        if (!isDragging) return;
+        const dy = e.clientY - startY;
+
+        if (!hasMoved && Math.abs(dy) > 5) {
+          hasMoved = true;
+          btn.classList.add('is-moved', 'is-dragging');
+          frame.style.pointerEvents = 'none';
+        }
+
+        if (hasMoved) {
+          btn.style.top = clampTop(startTop + dy) + 'px';
+        }
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        btn.classList.remove('is-dragging');
+        frame.style.pointerEvents = '';
+        try {
+          btn.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+
+        if (hasMoved) {
+          try {
+            localStorage.setItem(STORAGE_KEY, parseFloat(btn.style.top));
+          } catch (err) {}
+          setTimeout(function () { hasMoved = false; }, 50);
+        }
+      }
+
+      btn.addEventListener('pointerup', endDrag);
+      btn.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('resize', function () {
+        if (btn.classList.contains('is-moved') && btn.style.top) {
+          btn.style.top = clampTop(parseFloat(btn.style.top)) + 'px';
+        }
+      });
 
       function getFullscreenElement() {
         return document.fullscreenElement ||
@@ -133,12 +284,18 @@
       function updateButtonUI() {
         const isFull = !!getFullscreenElement();
         btn.classList.toggle('is-active', isFull);
-        icon.textContent = isFull ? '✕' : '⛶';
-        label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
-        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh (F11)';
+        iconSvg.innerHTML = isFull ? ICON_EXIT : ICON_ENTER;
+        label.textContent = isFull ? 'Keluar' : 'Full Layar';
+        btn.title = isFull ? 'Keluar Full Layar (Esc)' : 'Klik: Full Layar | Geser: Naik/Turun';
+        btn.blur();
       }
 
-      btn.addEventListener('click', function () {
+      btn.addEventListener('click', function (e) {
+        if (hasMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
         if (getFullscreenElement()) {
           exitFullscreen();
         } else {
@@ -147,6 +304,7 @@
             req.catch(function () {});
           }
         }
+        btn.blur();
       });
 
       document.addEventListener('fullscreenchange', updateButtonUI);
