@@ -3,7 +3,32 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Layanan Cetak Online</title>
+
+  <!-- JUDUL & TAGLINE WEBSITE -->
+  <title>Layanan Cetak Online — Nurul Digital</title>
+  <meta name="description" content="Upload dokumen, bayar QRIS untuk cetak otomatis jarak jauh, atau bayar &amp; cetak langsung di loket. Layanan Print Dokumen, Cetak Foto, Pas Photo &amp; Jasa Pas Foto.">
+
+  <!-- FAVICON (IKON TAB BROWSER) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230d6efd'/%3E%3Cpath d='M20 14h24v12H20zm-4 14h32a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2h-6v8H20v-8h-6a2 2 0 0 1-2-2V32a4 4 0 0 1 4-4zm8 14v10h16V42H24z' fill='%23ffffff'/%3E%3C/svg%3E">
+  <link rel="apple-touch-icon" href="https://fp.nuruldigital.my.id/preview.png">
+
+  <!-- META TAG WHATSAPP / OPEN GRAPH PREVIEW -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nurul Digital">
+  <meta property="og:url" content="https://fp.nuruldigital.my.id/">
+  <meta property="og:title" content="Layanan Cetak Online — Nurul Digital">
+  <meta property="og:description" content="Upload dokumen, bayar QRIS untuk cetak otomatis jarak jauh, atau bayar &amp; cetak langsung di loket.">
+  <meta property="og:image" content="https://fp.nuruldigital.my.id/preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- META TAG TWITTER / TELEGRAM -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Layanan Cetak Online — Nurul Digital">
+  <meta name="twitter:description" content="Upload dokumen, bayar QRIS untuk cetak otomatis jarak jauh, atau bayar &amp; cetak langsung di loket.">
+  <meta name="twitter:image" content="https://fp.nuruldigital.my.id/preview.png">
+
   <style>
     html, body {
       margin: 0;
@@ -11,20 +36,123 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      background-color: #f4f6f9;
+      font-family: system-ui, -apple-system, sans-serif;
     }
+
     iframe {
       width: 100%;
       height: 100dvh;
       border: 0;
       display: block;
     }
+
+    /* TOMBOL FLOATING FULLSCREEN */
+    .fs-float-btn {
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9999;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      background: rgba(13, 110, 253, 0.9);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.22);
+      backdrop-filter: blur(6px);
+      transition: transform 0.15s ease, background-color 0.2s ease, opacity 0.2s ease;
+      opacity: 0.85;
+      user-select: none;
+    }
+
+    .fs-float-btn:hover {
+      opacity: 1;
+      background: #0b5ed7;
+      transform: translateY(-1px);
+    }
+
+    .fs-float-btn:active {
+      transform: scale(0.96);
+    }
+
+    .fs-float-btn.is-active {
+      background: rgba(33, 37, 41, 0.8);
+    }
   </style>
 </head>
 <body>
+
   <iframe
+    id="appFrame"
     src="https://script.google.com/a/~/macros/s/AKfycbyE57m3xQ5ibThK2c8OqkB9zYGTcT3FQvoKhZff6hiuMS-CH65UxKSZfpm3AOKMNgE/exec"
-    allow="geolocation"
+    title="Layanan Cetak Online — Nurul Digital"
+    allow="geolocation; fullscreen"
     allowfullscreen>
   </iframe>
+
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Layar Penuh (F11)" aria-label="Toggle Layar Penuh">
+    <span id="fsIcon">⛶</span>
+    <span id="fsLabel">Layar Penuh</span>
+  </button>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('fsToggleBtn');
+      const icon = document.getElementById('fsIcon');
+      const label = document.getElementById('fsLabel');
+
+      function getFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          null;
+      }
+
+      function enterFullscreen() {
+        const el = document.documentElement;
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        if (el.mozRequestFullScreen) return el.mozRequestFullScreen();
+        if (el.msRequestFullscreen) return el.msRequestFullscreen();
+      }
+
+      function exitFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.mozCancelFullScreen) return document.mozCancelFullScreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+      }
+
+      function updateButtonUI() {
+        const isFull = !!getFullscreenElement();
+        btn.classList.toggle('is-active', isFull);
+        icon.textContent = isFull ? '✕' : '⛶';
+        label.textContent = isFull ? 'Keluar' : 'Layar Penuh';
+        btn.title = isFull ? 'Keluar Layar Penuh (Esc)' : 'Layar Penuh (F11)';
+      }
+
+      btn.addEventListener('click', function () {
+        if (getFullscreenElement()) {
+          exitFullscreen();
+        } else {
+          const req = enterFullscreen();
+          if (req && typeof req.catch === 'function') {
+            req.catch(function () {});
+          }
+        }
+      });
+
+      document.addEventListener('fullscreenchange', updateButtonUI);
+      document.addEventListener('webkitfullscreenchange', updateButtonUI);
+    })();
+  </script>
+
 </body>
 </html>
